@@ -1,59 +1,84 @@
-import React from "react";
+import React, { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { XIcon } from "./icons";
+import MobileMenu from "./MobileMenu";
+import { MenuIcon, XIcon } from "./icons";
 
-interface MobileMenuProps {
-  isOpen: boolean;
-  setIsOpen: (open: boolean) => void;
-  navItems: { name: string; path: string }[];
+interface NavItem {
+  name: string;
+  path: string;
 }
 
-const MobileMenu: React.FC<MobileMenuProps> = ({
-  isOpen,
-  setIsOpen,
-  navItems,
-}) => {
+const navItems: NavItem[] = [
+  { name: "Showcase", path: "/showcase" },
+  { name: "Tools", path: "/tools" },
+  { name: "Community", path: "/community" },
+];
+
+const Header: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const handleNavigation = (path: string) => {
-    navigate(path);
-    setIsOpen(false); // Close menu on navigation
-  };
+  const NavLink: React.FC<NavItem> = ({ name, path }) => (
+    <button
+      onClick={() => navigate(path)}
+      className={`text-lg font-bold border-2 border-[#1E1E1E] px-4 py-2 transition-all duration-200 
+        bg-white shadow-[2px_2px_0px_#1E1E1E]
+        hover:shadow-[3px_3px_0px_#1E1E1E]
+        active:shadow-[1px_1px_0px_#1E1E1E] active:translate-x-px active:translate-y-px
+        ${location.pathname === path ? "bg-[#FF6AC2]" : "hover:bg-[#FF6AC2]"}
+      `}
+    >
+      {name}
+    </button>
+  );
 
   return (
-    <div
-      className={`fixed top-0 left-0 w-full h-full bg-[#F7F052] border-b-4 border-[#1E1E1E] z-50 transform transition-transform duration-300
-      ${isOpen ? "translate-y-0" : "-translate-y-full"}`}
-    >
-      <div className="flex justify-end p-6">
-        <button
-          onClick={() => setIsOpen(false)}
-          className="border-2 border-[#1E1E1E] p-2 bg-white shadow-[2px_2px_0px_#1E1E1E]"
-        >
-          <XIcon className="w-6 h-6" />
-        </button>
-      </div>
+    <>
+      <header className="sticky top-0 z-50 bg-[#F7F052] border-b-4 border-[#1E1E1E]">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-20">
+            {/* Logo */}
+            <button
+              onClick={() => navigate("/")}
+              className="text-3xl font-extrabold tracking-tighter"
+            >
+              Creatorise.
+            </button>
 
-      <nav className="flex flex-col items-center space-y-6 mt-10">
-        {navItems.map((item) => (
-          <button
-            key={item.path}
-            onClick={() => handleNavigation(item.path)}
-            className={`text-2xl font-extrabold border-4 border-[#1E1E1E] px-6 py-3 transition-all duration-200 
-            ${
-              location.pathname === item.path
-                ? "bg-[#FF6AC2]"
-                : "bg-white hover:bg-[#FF6AC2]"
-            }
-            shadow-[4px_4px_0px_#1E1E1E]`}
-          >
-            {item.name}
-          </button>
-        ))}
-      </nav>
-    </div>
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex md:items-center md:space-x-4">
+              {navItems.map((item) => (
+                <NavLink key={item.path} {...item} />
+              ))}
+            </nav>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              className="md:hidden text-lg font-bold border-2 border-[#1E1E1E] bg-white p-2 
+              shadow-[2px_2px_0px_#1E1E1E]
+              active:shadow-[1px_1px_0px_#1E1E1E] active:translate-x-px active:translate-y-px"
+              aria-label="Toggle Menu"
+            >
+              {isMenuOpen ? (
+                <XIcon className="w-6 h-6" />
+              ) : (
+                <MenuIcon className="w-6 h-6" />
+              )}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Menu */}
+      <MobileMenu
+        isOpen={isMenuOpen}
+        setIsOpen={setIsMenuOpen}
+        navItems={navItems}
+      />
+    </>
   );
 };
 
-export default MobileMenu;
+export default Header;
